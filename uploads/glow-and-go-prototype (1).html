@@ -1,0 +1,2948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glow &amp; Go — Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ============================================================================
+       DESIGN TOKENS
+       Everything theme-related lives here. Change these to re-skin the app.
+       ============================================================================ */
+    :root {
+      /* — Core palette — */
+      --ink: #1B1833;              /* primary text / dark surface */
+      --ink-soft: #3B3549;         /* secondary text */
+      --cream: #F8F4ED;            /* app background base */
+      --paper: #FFFFFF;            /* card surfaces */
+      --paper-warm: #F4F0E5;       /* muted card surfaces */
+
+      --text-muted: #6B647A;
+      --text-subtle: #A39CAC;
+
+      /* — Accent palette — */
+      --purple: #5B4ADB;
+      --purple-soft: #EDE7F6;
+      --purple-tint: rgba(91, 74, 219, 0.16);
+
+      --coral: #D97556;
+      --coral-deep: #8A4E1D;
+      --coral-soft: #FFE8D3;
+      --coral-warm: #FFF3E3;
+
+      --sage: #7A9B74;
+      --sage-deep: #4D7A3B;
+      --sage-soft: #EEF3EA;
+
+      --amber: #D9A14E;
+      --amber-deep: #B4822B;
+      --amber-soft: #F7EED8;
+
+      --rose: #C75B3B;
+      --rose-soft: #F8E0D6;
+
+      --gold: #FFC27A;
+
+      /* — Dividers / borders — */
+      --border-subtle: rgba(27, 24, 51, 0.08);
+      --border-muted: rgba(27, 24, 51, 0.12);
+
+      /* — Typography — */
+      --font-display: 'Fraunces', 'Georgia', serif;
+      --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'IBM Plex Mono', 'Menlo', monospace;
+
+      /* — Scale — */
+      --text-xs: 0.75rem;
+      --text-sm: 0.875rem;
+      --text-base: 1rem;
+      --text-lg: 1.125rem;
+      --text-xl: 1.25rem;
+      --text-2xl: 1.5rem;
+      --text-3xl: 1.75rem;
+      --text-4xl: 2.25rem;
+      --text-5xl: 3rem;
+
+      /* — Spacing — */
+      --space-1: 0.25rem;
+      --space-2: 0.5rem;
+      --space-3: 0.75rem;
+      --space-4: 1rem;
+      --space-5: 1.25rem;
+      --space-6: 1.5rem;
+      --space-8: 2rem;
+      --space-10: 2.5rem;
+      --space-12: 3rem;
+      --space-16: 4rem;
+
+      /* — Radii — */
+      --radius-sm: 0.5rem;
+      --radius-md: 0.75rem;
+      --radius-lg: 1rem;
+      --radius-xl: 1.25rem;
+      --radius-full: 9999px;
+
+      /* — Shadows — */
+      --shadow-card: 0 1px 2px rgba(27, 24, 51, 0.04);
+      --shadow-lifted: 0 20px 40px -20px rgba(27, 24, 51, 0.35);
+      --shadow-toast: 0 20px 40px -15px rgba(27, 24, 51, 0.45);
+
+      /* — Gradients — */
+      --bg-gradient:
+        radial-gradient(1200px 800px at 10% -10%, #F3ECDF 0%, transparent 50%),
+        radial-gradient(1000px 700px at 100% 0%, #EDE7F6 0%, transparent 50%),
+        #F8F4ED;
+      --glow-gradient: linear-gradient(135deg, #FFF3E3 0%, #FFE8D3 100%);
+      --logo-gradient: linear-gradient(135deg, #FFC27A 0%, #D97556 60%, #5B4ADB 100%);
+    }
+
+    /* ============================================================================
+       BASE / RESET
+       ============================================================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: var(--text-base);
+      line-height: 1.5;
+      color: var(--ink);
+      background: var(--bg-gradient);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    input, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    ul {
+      list-style: none;
+    }
+
+    /* Utilities */
+    .eyebrow {
+      font-size: var(--text-xs);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+    }
+
+    .display {
+      font-family: var(--font-display);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================================
+       PROTOTYPE NAVIGATOR
+       Dev-only — designer can hide or delete this. Not part of the product.
+       ============================================================================ */
+    .proto-nav {
+      position: fixed;
+      top: var(--space-4);
+      right: var(--space-4);
+      z-index: 100;
+      background: var(--ink);
+      color: var(--cream);
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-toast);
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      font-size: var(--text-xs);
+    }
+
+    .proto-nav-label {
+      color: rgba(248, 244, 237, 0.55);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    .proto-nav-btns {
+      display: flex;
+      gap: var(--space-1);
+    }
+
+    .proto-nav-btn {
+      padding: var(--space-1) var(--space-3);
+      border-radius: var(--radius-full);
+      color: rgba(248, 244, 237, 0.7);
+      transition: all 0.15s ease;
+      font-size: var(--text-xs);
+      font-weight: 500;
+    }
+
+    .proto-nav-btn:hover {
+      color: var(--cream);
+      background: rgba(248, 244, 237, 0.1);
+    }
+
+    .proto-nav-btn.active {
+      color: var(--ink);
+      background: var(--gold);
+    }
+
+    /* ============================================================================
+       APP SHELL
+       ============================================================================ */
+    .app {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-main {
+      flex: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+      padding: var(--space-6) var(--space-6) var(--space-16);
+    }
+
+    /* ============================================================================
+       TOP BAR
+       ============================================================================ */
+    .top-bar {
+      width: 100%;
+      border-bottom: 1px solid var(--border-subtle);
+      backdrop-filter: blur(8px);
+    }
+
+    .top-bar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-4) var(--space-6);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background: var(--logo-gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: var(--text-lg);
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .brand-tagline {
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+      margin-top: 4px;
+    }
+
+    .role-switcher {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+      padding: var(--space-1);
+      border-radius: var(--radius-full);
+      background: rgba(27, 24, 51, 0.05);
+    }
+
+    .role-tab {
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--radius-full);
+      font-size: var(--text-sm);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      transition: all 0.15s ease;
+    }
+
+    .role-tab-label {
+      font-weight: 500;
+    }
+
+    .role-tab-sub {
+      font-size: var(--text-xs);
+      color: rgba(27, 24, 51, 0.5);
+    }
+
+    .role-tab.active {
+      background: var(--ink);
+      color: var(--cream);
+    }
+
+    .role-tab.active .role-tab-sub {
+      color: rgba(248, 244, 237, 0.6);
+    }
+
+    /* ============================================================================
+       COMPONENT: Avatar
+       ============================================================================ */
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .avatar-lg {
+      width: 48px;
+      height: 48px;
+      font-size: var(--text-base);
+    }
+
+    /* Avatar color variants — seeded by name in React, hand-assigned here */
+    .avatar-1 { background: #F2D5B5; color: #8A4E1D; }
+    .avatar-2 { background: #E1D5F2; color: #5B4ADB; }
+    .avatar-3 { background: #D5E8D4; color: #4D7A3B; }
+    .avatar-4 { background: #F2D5D5; color: #9B3A3A; }
+    .avatar-5 { background: #D5EAF2; color: #2F6F8E; }
+    .avatar-6 { background: #F2EAD5; color: #8A6A1D; }
+
+    /* ============================================================================
+       COMPONENT: Status pill
+       ============================================================================ */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      padding: 4px var(--space-3);
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      font-weight: 500;
+    }
+
+    .pill-sage { background: var(--sage-soft); color: var(--sage-deep); }
+    .pill-amber { background: var(--amber-soft); color: var(--amber-deep); }
+    .pill-neutral { background: #F1EDE4; color: var(--text-muted); }
+    .pill-purple { background: var(--purple-soft); color: var(--purple); }
+    .pill-rose { background: var(--rose-soft); color: var(--rose); }
+
+    .pill svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* ============================================================================
+       COMPONENT: Cohort bar & tabs
+       ============================================================================ */
+    .cohort-bar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-6);
+      flex-wrap: wrap;
+      margin: var(--space-4) 0 var(--space-8);
+    }
+
+    .cohort-bar h1 {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: var(--text-5xl);
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .cohort-bar-meta {
+      margin-top: var(--space-3);
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .cohort-bar-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: var(--radius-full);
+      background: var(--text-muted);
+    }
+
+    .cohort-tabs {
+      display: flex;
+      gap: var(--space-2);
+    }
+
+    .cohort-tab {
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-sm);
+      font-size: var(--text-sm);
+      border: 1px solid var(--border-muted);
+      background: transparent;
+      transition: all 0.15s ease;
+    }
+
+    .cohort-tab:hover {
+      border-color: var(--ink);
+    }
+
+    .cohort-tab.active {
+      background: var(--ink);
+      color: var(--cream);
+      border-color: var(--ink);
+    }
+
+    /* ============================================================================
+       COMPONENT: Weekly progress strip
+       ============================================================================ */
+    .progress-strip {
+      background: var(--paper);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: var(--space-6);
+      margin-bottom: var(--space-8);
+      box-shadow: var(--shadow-card);
+    }
+
+    .progress-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-4);
+    }
+
+    .progress-title {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: var(--text-2xl);
+      letter-spacing: -0.02em;
+      margin-top: var(--space-1);
+    }
+
+    .progress-pills {
+      display: flex;
+      align-items: center;
+      gap: var(--space-6);
+    }
+
+    .progress-pill {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+
+    .progress-pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--radius-full);
+    }
+
+    .progress-pill-count {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .progress-bar {
+      margin-top: var(--space-5);
+      height: 8px;
+      border-radius: var(--radius-full);
+      background: #EEE8DC;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #7A9B74 0%, #A8C39F 100%);
+      transition: width 0.5s ease;
+    }
+
+    /* ============================================================================
+       COMPONENT: Learner grid & cards
+       ============================================================================ */
+    .learner-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: var(--space-4);
+    }
+
+    .learner-card {
+      background: var(--paper);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: var(--space-5);
+      transition: all 0.2s ease;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .learner-card:hover {
+      border-color: var(--ink);
+      transform: translateY(-1px);
+    }
+
+    .learner-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: var(--space-3);
+    }
+
+    .learner-card-identity {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .learner-card-name {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: var(--text-lg);
+      letter-spacing: -0.01em;
+    }
+
+    .learner-card-guardians {
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+    }
+
+    .learner-card-glow-preview {
+      margin-top: var(--space-3);
+      font-size: var(--text-sm);
+      color: var(--ink-soft);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .learner-card-glow-preview.empty {
+      font-style: italic;
+      color: var(--text-subtle);
+    }
+
+    .learner-card-footer {
+      margin-top: var(--space-4);
+      padding-top: var(--space-4);
+      border-top: 1px solid rgba(27, 24, 51, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .history-btn {
+      font-size: var(--text-xs);
+      font-weight: 500;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.15s ease;
+    }
+
+    .history-btn:hover {
+      color: var(--purple);
+    }
+
+    .open-hint {
+      font-size: var(--text-xs);
+      color: var(--purple);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .learner-card:hover .open-hint {
+      opacity: 1;
+    }
+
+    /* ============================================================================
+       COMPONENT: Section header (used in editor)
+       ============================================================================ */
+    .section-header {
+      margin-bottom: var(--space-3);
+    }
+
+    .section-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: var(--text-xs);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+      margin-bottom: var(--space-1);
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: var(--text-2xl);
+      letter-spacing: -0.02em;
+    }
+
+    .section-hint {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      margin-top: var(--space-1);
+    }
+
+    /* ============================================================================
+       VIEW: Editor
+       ============================================================================ */
+    .editor-container {
+      max-width: 768px;
+      margin: 0 auto;
+    }
+
+    .back-link {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: var(--space-6);
+      transition: color 0.15s ease;
+    }
+
+    .back-link:hover {
+      color: var(--ink);
+    }
+
+    .editor-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-4);
+      margin-bottom: var(--space-8);
+    }
+
+    .editor-header-identity {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+    }
+
+    .editor-header h1 {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: var(--text-4xl);
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .editor-header-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: var(--space-2);
+    }
+
+    .view-history-link {
+      font-size: var(--text-xs);
+      font-weight: 500;
+      color: var(--purple);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .autosave-indicator {
+      font-size: var(--text-xs);
+      color: var(--sage);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Last-glow peek */
+    .last-glow {
+      background: var(--paper-warm);
+      border: 1px solid rgba(27, 24, 51, 0.06);
+      border-radius: var(--radius-xl);
+      margin-bottom: var(--space-8);
+      overflow: hidden;
+    }
+
+    .last-glow-toggle {
+      width: 100%;
+      padding: 14px var(--space-5);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      transition: background 0.15s ease;
+    }
+
+    .last-glow-toggle:hover {
+      background: rgba(27, 24, 51, 0.02);
+    }
+
+    .last-glow-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: var(--text-xs);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+    }
+
+    .last-glow-body {
+      padding: 0 var(--space-5) var(--space-5);
+      font-size: var(--text-sm);
+      color: var(--ink-soft);
+      line-height: 1.6;
+    }
+
+    .chevron-icon {
+      transition: transform 0.2s ease;
+    }
+
+    .last-glow.open .chevron-icon {
+      transform: rotate(90deg);
+    }
+
+    .last-glow:not(.open) .last-glow-body {
+      display: none;
+    }
+
+    /* Glow section */
+    .glow-wrap {
+      background: var(--glow-gradient);
+      border-radius: var(--radius-xl);
+      padding: 4px;
+      margin-bottom: var(--space-8);
+    }
+
+    .glow-input {
+      width: 100%;
+      padding: var(--space-5);
+      border-radius: var(--radius-lg);
+      resize: none;
+      outline: none;
+      background: var(--paper);
+      font-size: var(--text-base);
+      line-height: 1.65;
+      color: var(--ink);
+      border: none;
+      min-height: 140px;
+    }
+
+    .glow-input::placeholder {
+      color: var(--text-subtle);
+    }
+
+    .glow-meta {
+      margin-top: var(--space-2);
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Let's Go section */
+    .tasks-wrap {
+      background: var(--paper);
+      border: 1px solid var(--purple-tint);
+      border-radius: var(--radius-xl);
+      padding: var(--space-5);
+      margin-bottom: var(--space-8);
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-row {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-3);
+    }
+
+    .task-bullet {
+      margin-top: 14px;
+      width: 6px;
+      height: 6px;
+      border-radius: var(--radius-full);
+      background: var(--purple);
+      flex-shrink: 0;
+    }
+
+    .task-input {
+      flex: 1;
+      padding: var(--space-2) 0;
+      outline: none;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(27, 24, 51, 0.08);
+      font-size: 0.95rem;
+      color: var(--ink);
+    }
+
+    .task-input:focus {
+      border-bottom-color: var(--purple);
+    }
+
+    .task-remove {
+      margin-top: 10px;
+      opacity: 0.4;
+      transition: opacity 0.15s ease;
+    }
+
+    .task-remove:hover {
+      opacity: 1;
+    }
+
+    .add-task-btn {
+      margin-top: var(--space-4);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--purple);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Reflection section */
+    .reflection-wrap {
+      margin-bottom: var(--space-10);
+    }
+
+    .reflection-card {
+      background: var(--sage-soft);
+      border: 1px dashed rgba(122, 155, 116, 0.35);
+      border-radius: var(--radius-xl);
+      padding: var(--space-5);
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-4);
+    }
+
+    .reflection-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background: var(--paper);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--sage);
+    }
+
+    .reflection-title {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: var(--text-base);
+    }
+
+    .reflection-subtitle {
+      font-size: var(--text-sm);
+      color: #4B553F;
+      margin-top: var(--space-1);
+    }
+
+    .reflection-detail {
+      font-size: var(--text-sm);
+      color: #4B553F;
+      margin-top: var(--space-3);
+      line-height: 1.55;
+    }
+
+    .sharing-chip {
+      margin-top: var(--space-3);
+      padding: var(--space-2) var(--space-3);
+      background: var(--paper);
+      border: 1px solid rgba(122, 155, 116, 0.3);
+      border-radius: var(--radius-sm);
+      font-size: var(--text-xs);
+      color: var(--sage-deep);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Send bar (sticky footer of editor / preview) */
+    .send-bar {
+      position: sticky;
+      bottom: var(--space-6);
+      background: var(--ink);
+      color: var(--cream);
+      border-radius: var(--radius-xl);
+      padding: var(--space-4);
+      box-shadow: var(--shadow-lifted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .send-bar-info {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      font-size: var(--text-sm);
+      min-width: 0;
+    }
+
+    .send-bar-info-icon {
+      color: #C4BECC;
+      flex-shrink: 0;
+    }
+
+    .send-bar-info-title {
+      font-weight: 500;
+    }
+
+    .send-bar-info-sub {
+      font-size: var(--text-xs);
+      color: rgba(248, 244, 237, 0.6);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-primary-gold {
+      padding: 10px var(--space-5);
+      border-radius: var(--radius-lg);
+      background: var(--gold);
+      color: var(--ink);
+      font-weight: 500;
+      font-size: var(--text-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: filter 0.15s ease;
+    }
+
+    .btn-primary-gold:hover {
+      filter: brightness(1.05);
+    }
+
+    .btn-ghost-dark {
+      padding: 10px var(--space-4);
+      border-radius: var(--radius-lg);
+      background: transparent;
+      color: var(--cream);
+      border: 1px solid rgba(248, 244, 237, 0.25);
+      font-size: var(--text-sm);
+      transition: background 0.15s ease;
+    }
+
+    .btn-ghost-dark:hover {
+      background: rgba(248, 244, 237, 0.05);
+    }
+
+    /* ============================================================================
+       VIEW: Email Preview
+       ============================================================================ */
+    .preview-container {
+      max-width: 768px;
+      margin: 0 auto;
+    }
+
+    .preview-intro {
+      margin-bottom: var(--space-6);
+    }
+
+    .preview-intro h1 {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: var(--text-4xl);
+      letter-spacing: -0.02em;
+      margin-top: var(--space-2);
+    }
+
+    .email-window {
+      background: var(--paper);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      margin-bottom: var(--space-6);
+    }
+
+    .email-headers {
+      padding: var(--space-4) var(--space-6);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .email-header-row {
+      display: flex;
+      gap: var(--space-3);
+      font-size: var(--text-sm);
+    }
+
+    .email-header-label {
+      color: var(--text-muted);
+      width: 64px;
+      flex-shrink: 0;
+    }
+
+    .email-header-subject {
+      font-weight: 500;
+    }
+
+    .email-body {
+      padding: var(--space-10) var(--space-8);
+    }
+
+    .email-timestamp {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      margin-bottom: var(--space-6);
+    }
+
+    .email-greeting, .email-prose {
+      font-size: var(--text-base);
+      line-height: 1.65;
+      margin-bottom: var(--space-6);
+    }
+
+    .email-prose {
+      color: var(--ink-soft);
+    }
+
+    /* Email Glow card */
+    .email-glow {
+      background: var(--glow-gradient);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      margin-bottom: var(--space-6);
+    }
+
+    .email-glow-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: var(--text-sm);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--coral-deep);
+      margin-bottom: var(--space-3);
+    }
+
+    .email-glow-body {
+      font-size: 1.0625rem;
+      line-height: 1.65;
+      color: var(--ink);
+    }
+
+    .email-glow-sig {
+      margin-top: var(--space-4);
+      padding-top: var(--space-4);
+      border-top: 1px solid rgba(138, 78, 29, 0.15);
+      font-size: var(--text-sm);
+      color: var(--coral-deep);
+      font-style: italic;
+    }
+
+    /* Email Let's Go card */
+    .email-letsgo {
+      background: var(--paper);
+      border: 1px solid var(--purple-tint);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      margin-bottom: var(--space-6);
+    }
+
+    .email-letsgo-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: var(--text-sm);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--purple);
+      margin-bottom: var(--space-3);
+    }
+
+    .email-letsgo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .email-letsgo-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-3);
+      font-size: var(--text-base);
+      line-height: 1.6;
+    }
+
+    .email-letsgo-item::before {
+      content: "";
+      margin-top: 10px;
+      width: 6px;
+      height: 6px;
+      border-radius: var(--radius-full);
+      background: var(--purple);
+      flex-shrink: 0;
+    }
+
+    /* Email reflection card */
+    .email-reflection {
+      background: var(--sage-soft);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      margin-bottom: var(--space-6);
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-4);
+    }
+
+    .email-reflection-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background: var(--paper);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--sage);
+    }
+
+    .email-reflection-eyebrow {
+      font-size: var(--text-sm);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--sage-deep);
+      margin-bottom: var(--space-1);
+    }
+
+    .email-reflection-body {
+      font-size: var(--text-sm);
+      color: #4B553F;
+      line-height: 1.6;
+      margin-bottom: var(--space-3);
+    }
+
+    .email-reflection-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--text-sm);
+      color: #2F6F8E;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .email-reflection-share-note {
+      margin-top: var(--space-2);
+      font-size: var(--text-xs);
+      color: #6B8B5D;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .email-footer {
+      margin-top: var(--space-10);
+      padding-top: var(--space-6);
+      border-top: 1px solid var(--border-subtle);
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+    }
+
+    /* ============================================================================
+       VIEW: Learner History
+       ============================================================================ */
+    .history-container {
+      max-width: 768px;
+      margin: 0 auto;
+    }
+
+    .history-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-4);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-8);
+    }
+
+    .history-header h1 {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: var(--text-4xl);
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .history-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-3);
+      margin-bottom: var(--space-8);
+    }
+
+    .history-stat {
+      background: var(--paper);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: var(--space-4);
+    }
+
+    .history-stat-value {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: 1.75rem;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      margin-top: var(--space-2);
+    }
+
+    .history-stat-sub {
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .timeline {
+      position: relative;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 16px;
+      top: 8px;
+      bottom: 8px;
+      width: 1px;
+      background: rgba(27, 24, 51, 0.1);
+    }
+
+    .timeline-entry {
+      position: relative;
+      padding-left: 48px;
+      margin-bottom: var(--space-4);
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: 8px;
+      top: 24px;
+      width: 20px;
+      height: 20px;
+      border-radius: var(--radius-full);
+      background: var(--paper);
+      border: 2px solid var(--sage);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timeline-dot::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: var(--radius-full);
+      background: var(--sage);
+    }
+
+    .timeline-dot.draft {
+      border-color: var(--amber);
+    }
+
+    .timeline-dot.draft::after {
+      background: var(--amber);
+    }
+
+    .timeline-dot.empty {
+      border-color: #C4BECC;
+    }
+
+    .timeline-dot.empty::after {
+      background: #C4BECC;
+    }
+
+    .timeline-card {
+      background: var(--paper);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: var(--space-5);
+    }
+
+    .timeline-card.current {
+      border-color: rgba(91, 74, 219, 0.35);
+      box-shadow: 0 0 0 3px rgba(91, 74, 219, 0.08);
+    }
+
+    .timeline-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      margin-bottom: var(--space-4);
+    }
+
+    .timeline-card-week {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: var(--text-lg);
+      letter-spacing: -0.01em;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .this-week-chip {
+      font-size: var(--text-xs);
+      padding: 2px 10px;
+      border-radius: var(--radius-full);
+      background: var(--purple-soft);
+      color: var(--purple);
+      font-family: var(--font-sans);
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+
+    .timeline-card-sent {
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .timeline-sub-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--text-xs);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: var(--space-2);
+    }
+
+    .timeline-glow-text {
+      font-size: var(--text-sm);
+      color: var(--ink);
+      line-height: 1.65;
+      margin-bottom: var(--space-4);
+    }
+
+    .timeline-letsgo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .timeline-letsgo-item {
+      font-size: var(--text-sm);
+      color: var(--ink-soft);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .timeline-letsgo-item::before {
+      content: "";
+      margin-top: 8px;
+      width: 4px;
+      height: 4px;
+      border-radius: var(--radius-full);
+      background: var(--purple);
+      flex-shrink: 0;
+    }
+
+    .timeline-card-footer {
+      margin-top: var(--space-4);
+      padding-top: var(--space-4);
+      border-top: 1px solid rgba(27, 24, 51, 0.06);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+    }
+
+    /* ============================================================================
+       VIEW: Admin dashboard
+       ============================================================================ */
+    .admin-intro {
+      margin: var(--space-4) 0 var(--space-8);
+    }
+
+    .admin-intro h1 {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: var(--text-5xl);
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .admin-intro p {
+      margin-top: var(--space-3);
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      max-width: 640px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: var(--space-4);
+      margin-bottom: var(--space-8);
+    }
+
+    .metric-card {
+      border-radius: var(--radius-xl);
+      padding: var(--space-6);
+    }
+
+    .metric-card.primary {
+      background: linear-gradient(135deg, #1B1833 0%, #2D2653 100%);
+      color: var(--cream);
+    }
+
+    .metric-card.sage {
+      background: var(--sage-soft);
+      color: var(--ink);
+    }
+
+    .metric-card.neutral {
+      background: var(--paper);
+      color: var(--ink);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .metric-label {
+      font-size: var(--text-xs);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      margin-bottom: var(--space-3);
+    }
+
+    .metric-card.primary .metric-label { color: rgba(248, 244, 237, 0.65); }
+    .metric-card.sage .metric-label { color: var(--sage-deep); }
+    .metric-card.neutral .metric-label { color: var(--text-muted); }
+
+    .metric-value {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: var(--text-4xl);
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .metric-sub {
+      font-size: var(--text-sm);
+      margin-top: var(--space-2);
+    }
+
+    .metric-card.primary .metric-sub { color: rgba(248, 244, 237, 0.65); }
+    .metric-card.sage .metric-sub { color: var(--sage-deep); }
+    .metric-card.neutral .metric-sub { color: var(--text-muted); }
+
+    /* Admin grid of cohort rows */
+    .admin-section {
+      margin-bottom: var(--space-12);
+    }
+
+    .admin-section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+    }
+
+    .admin-section-title {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: var(--text-2xl);
+      letter-spacing: -0.02em;
+    }
+
+    .admin-action-link {
+      font-size: var(--text-xs);
+      font-weight: 500;
+      color: var(--purple);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cohort-rows {
+      background: var(--paper);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+    }
+
+    .cohort-row {
+      width: 100%;
+      padding: var(--space-5) var(--space-6);
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: var(--space-6);
+      border-bottom: 1px solid var(--border-subtle);
+      transition: background 0.15s ease;
+      background: transparent;
+    }
+
+    .cohort-row:last-child {
+      border-bottom: none;
+    }
+
+    .cohort-row:hover {
+      background: rgba(27, 24, 51, 0.02);
+    }
+
+    .cohort-row-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .cohort-row-name {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: var(--text-xl);
+      letter-spacing: -0.01em;
+    }
+
+    .cohort-row-meta {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .cohort-row-progress {
+      width: 192px;
+    }
+
+    .cohort-row-progress-bar {
+      height: 8px;
+      border-radius: var(--radius-full);
+      background: #EEE8DC;
+      overflow: hidden;
+    }
+
+    .cohort-row-progress-fill {
+      height: 100%;
+      transition: width 0.4s ease;
+    }
+
+    .cohort-row-progress-label {
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .cohort-row-chevron {
+      color: var(--text-subtle);
+    }
+
+    /* Trend chart */
+    .chart-card {
+      background: var(--paper);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: var(--space-6);
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: 280px;
+      display: block;
+    }
+
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: var(--space-6);
+      flex-wrap: wrap;
+      margin-top: var(--space-2);
+      font-size: var(--text-sm);
+      color: var(--ink-soft);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: var(--radius-full);
+    }
+
+    /* Admin drill-in learner rows */
+    .drill-rows {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .drill-row {
+      background: var(--paper);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: var(--space-5);
+    }
+
+    .drill-row-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-3);
+    }
+
+    .drill-row-identity {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .drill-row-name {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: var(--text-lg);
+    }
+
+    .drill-row-guardians {
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+    }
+
+    .drill-subeyebrow {
+      font-size: var(--text-xs);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-top: var(--space-3);
+      margin-bottom: 6px;
+    }
+
+    .drill-glow-text {
+      font-size: var(--text-sm);
+      color: var(--ink);
+      line-height: 1.6;
+      margin-bottom: var(--space-4);
+    }
+
+    .drill-row-footer {
+      margin-top: var(--space-4);
+      padding-top: var(--space-4);
+      border-top: 1px solid rgba(27, 24, 51, 0.06);
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+    }
+
+    /* ============================================================================
+       FOOTER — integration chips
+       ============================================================================ */
+    .app-footer {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-6);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-4);
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+    }
+
+    .integration-chips {
+      display: flex;
+      align-items: center;
+      gap: var(--space-5);
+      flex-wrap: wrap;
+    }
+
+    .integration-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .integration-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: var(--radius-full);
+      background: var(--sage);
+    }
+
+    .integration-label {
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    /* ============================================================================
+       TOAST
+       ============================================================================ */
+    .toast {
+      position: fixed;
+      bottom: var(--space-6);
+      right: var(--space-6);
+      background: var(--ink);
+      color: var(--cream);
+      border-radius: var(--radius-xl);
+      padding: var(--space-4) var(--space-5);
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      box-shadow: var(--shadow-toast);
+      z-index: 200;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.25s ease;
+      pointer-events: none;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .toast-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-full);
+      background: var(--sage);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .toast-title {
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+
+    .toast-sub {
+      font-size: var(--text-xs);
+      color: rgba(248, 244, 237, 0.65);
+    }
+
+    /* ============================================================================
+       SCREEN SWITCHING
+       ============================================================================ */
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    /* ============================================================================
+       UTILITIES
+       ============================================================================ */
+    .hide-scroll {
+      scrollbar-width: none;
+    }
+
+    .hide-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .icon-sm { width: 14px; height: 14px; }
+    .icon-md { width: 16px; height: 16px; }
+    .icon-lg { width: 20px; height: 20px; }
+  </style>
+</head>
+
+<body>
+  <!-- ============================================================================
+       PROTOTYPE NAVIGATOR (dev-only — not part of the product)
+       ============================================================================ -->
+  <div class="proto-nav">
+    <span class="proto-nav-label">Screen</span>
+    <div class="proto-nav-btns">
+      <button class="proto-nav-btn active" data-screen="teacher-list">Teacher home</button>
+      <button class="proto-nav-btn" data-screen="teacher-edit">Editor</button>
+      <button class="proto-nav-btn" data-screen="teacher-preview">Email preview</button>
+      <button class="proto-nav-btn" data-screen="teacher-history">Learner history</button>
+      <button class="proto-nav-btn" data-screen="admin">Admin</button>
+      <button class="proto-nav-btn" data-screen="admin-drill">Admin drill-in</button>
+    </div>
+  </div>
+
+  <div class="app">
+
+    <!-- ============================================================================
+         TOP BAR — brand + role switch
+         ============================================================================ -->
+    <header class="top-bar">
+      <div class="top-bar-inner">
+        <div class="brand">
+          <div class="brand-mark">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
+              <path d="M20 3v4"/>
+              <path d="M22 5h-4"/>
+              <path d="M4 17v2"/>
+              <path d="M5 18H3"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name">Glow &amp; Go</div>
+            <div class="brand-tagline">Friday reflections, in ten minutes flat.</div>
+          </div>
+        </div>
+
+        <div class="role-switcher" role="tablist">
+          <button class="role-tab active" data-role="teacher">
+            <span class="role-tab-label">Teacher</span>
+            <span class="role-tab-sub">Ms. Rivera</span>
+          </button>
+          <button class="role-tab" data-role="admin">
+            <span class="role-tab-label">Head of School</span>
+            <span class="role-tab-sub">Dr. Park</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-main">
+
+      <!-- ============================================================================
+           SCREEN 1 — Teacher home (cohort overview + learner grid)
+           ============================================================================ -->
+      <section class="screen active" id="screen-teacher-list">
+
+        <div class="cohort-bar">
+          <div>
+            <div class="eyebrow">
+              Week of April 20 · Skill of the week:
+              <span style="color: var(--purple); font-weight: 600;">Applied Curiosity</span>
+            </div>
+            <h1 style="margin-top: 8px;">Magnolia Cohort</h1>
+            <div class="cohort-bar-meta">
+              <span>Ages 8–10</span>
+              <span class="cohort-bar-dot"></span>
+              <span>Coach: Ms. Rivera</span>
+            </div>
+          </div>
+          <div class="cohort-tabs">
+            <button class="cohort-tab active">Magnolia</button>
+            <button class="cohort-tab">Cypress</button>
+            <button class="cohort-tab">Redwood</button>
+          </div>
+        </div>
+
+        <!-- Weekly progress strip -->
+        <div class="progress-strip">
+          <div class="progress-header">
+            <div>
+              <div class="eyebrow">This Friday</div>
+              <div class="progress-title">2 of 7 Glow &amp; Gos sent</div>
+            </div>
+            <div class="progress-pills">
+              <div class="progress-pill">
+                <span class="progress-pill-dot" style="background: var(--sage);"></span>
+                <span>Sent</span>
+                <span class="progress-pill-count">2</span>
+              </div>
+              <div class="progress-pill">
+                <span class="progress-pill-dot" style="background: var(--amber);"></span>
+                <span>Drafting</span>
+                <span class="progress-pill-count">2</span>
+              </div>
+              <div class="progress-pill">
+                <span class="progress-pill-dot" style="background: #C4BECC;"></span>
+                <span>Not started</span>
+                <span class="progress-pill-count">3</span>
+              </div>
+            </div>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-bar-fill" style="width: 28%;"></div>
+          </div>
+        </div>
+
+        <!-- Learner grid -->
+        <div class="learner-grid">
+
+          <!-- Amara Johnson — sent -->
+          <div class="learner-card">
+            <div class="learner-card-header">
+              <div class="learner-card-identity">
+                <div class="avatar avatar-1">AJ</div>
+                <div>
+                  <div class="learner-card-name">Amara Johnson</div>
+                  <div class="learner-card-guardians">2 guardians on file</div>
+                </div>
+              </div>
+              <span class="pill pill-sage">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><path d="M16 12.5a.5.5 0 0 1 0 1"/><path d="m22 13-2 2"/><rect width="20" height="16" x="2" y="4" rx="2"/></svg>
+                Sent
+              </span>
+            </div>
+            <p class="learner-card-glow-preview">Amara showed real grit during our problem-solving session on Tuesday — when the first three approaches didn't work, they kept asking "what if" until they found a path through.</p>
+            <div class="learner-card-footer">
+              <button class="history-btn" onclick="navTo('teacher-history'); event.stopPropagation();">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+                5 past weeks
+              </button>
+            </div>
+          </div>
+
+          <!-- Beckett O'Neill — sent -->
+          <div class="learner-card">
+            <div class="learner-card-header">
+              <div class="learner-card-identity">
+                <div class="avatar avatar-2">BO</div>
+                <div>
+                  <div class="learner-card-name">Beckett O'Neill</div>
+                  <div class="learner-card-guardians">1 guardian on file</div>
+                </div>
+              </div>
+              <span class="pill pill-sage">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><path d="M16 12.5a.5.5 0 0 1 0 1"/><path d="m22 13-2 2"/><rect width="20" height="16" x="2" y="4" rx="2"/></svg>
+                Sent
+              </span>
+            </div>
+            <p class="learner-card-glow-preview">I loved watching Beckett turn a wrong answer into the most interesting conversation we had all week. They asked the whole cohort "why did I get that, though?" and led us somewhere none of us expected.</p>
+            <div class="learner-card-footer">
+              <button class="history-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+                5 past weeks
+              </button>
+            </div>
+          </div>
+
+          <!-- Citlali Ramírez — draft -->
+          <div class="learner-card" onclick="navTo('teacher-edit')">
+            <div class="learner-card-header">
+              <div class="learner-card-identity">
+                <div class="avatar avatar-3">CR</div>
+                <div>
+                  <div class="learner-card-name">Citlali Ramírez</div>
+                  <div class="learner-card-guardians">1 guardian on file</div>
+                </div>
+              </div>
+              <span class="pill pill-amber">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></svg>
+                Draft saved
+              </span>
+            </div>
+            <p class="learner-card-glow-preview">Citlali's curiosity was contagious this week. They brought in an outside article about our topic without being asked...</p>
+            <div class="learner-card-footer">
+              <button class="history-btn" onclick="event.stopPropagation();">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+                5 past weeks
+              </button>
+              <span class="open-hint">Open <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+            </div>
+          </div>
+
+          <!-- Dmitri Petrov — draft -->
+          <div class="learner-card">
+            <div class="learner-card-header">
+              <div class="learner-card-identity">
+                <div class="avatar avatar-4">DP</div>
+                <div>
+                  <div class="learner-card-name">Dmitri Petrov</div>
+                  <div class="learner-card-guardians">2 guardians on file</div>
+                </div>
+              </div>
+              <span class="pill pill-amber">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></svg>
+                Draft saved
+              </span>
+            </div>
+            <p class="learner-card-glow-preview">Watching Dmitri coach another learner through a tough section of the reading was a highlight. They slowed down, asked good questions...</p>
+            <div class="learner-card-footer">
+              <button class="history-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+                5 past weeks
+              </button>
+            </div>
+          </div>
+
+          <!-- Elowen Hart — not started -->
+          <div class="learner-card">
+            <div class="learner-card-header">
+              <div class="learner-card-identity">
+                <div class="avatar avatar-5">EH</div>
+                <div>
+                  <div class="learner-card-name">Elowen Hart</div>
+                  <div class="learner-card-guardians">1 guardian on file</div>
+                </div>
+              </div>
+              <span class="pill pill-neutral">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/></svg>
+                Not started
+              </span>
+            </div>
+            <p class="learner-card-glow-preview empty">No glow written yet. Tap to start.</p>
+            <div class="learner-card-footer">
+              <button class="history-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+                4 past weeks
+              </button>
+            </div>
+          </div>
+
+          <!-- Finnegan Wu — not started -->
+          <div class="learner-card">
+            <div class="learner-card-header">
+              <div class="learner-card-identity">
+                <div class="avatar avatar-6">FW</div>
+                <div>
+                  <div class="learner-card-name">Finnegan Wu</div>
+                  <div class="learner-card-guardians">1 guardian on file</div>
+                </div>
+              </div>
+              <span class="pill pill-neutral">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/></svg>
+                Not started
+              </span>
+            </div>
+            <p class="learner-card-glow-preview empty">No glow written yet. Tap to start.</p>
+            <div class="learner-card-footer">
+              <button class="history-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+                5 past weeks
+              </button>
+            </div>
+          </div>
+
+          <!-- Ganesh Iyer — not started -->
+          <div class="learner-card">
+            <div class="learner-card-header">
+              <div class="learner-card-identity">
+                <div class="avatar avatar-2">GI</div>
+                <div>
+                  <div class="learner-card-name">Ganesh Iyer</div>
+                  <div class="learner-card-guardians">1 guardian on file</div>
+                </div>
+              </div>
+              <span class="pill pill-neutral">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/></svg>
+                Not started
+              </span>
+            </div>
+            <p class="learner-card-glow-preview empty">No glow written yet. Tap to start.</p>
+            <div class="learner-card-footer">
+              <button class="history-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+                5 past weeks
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ============================================================================
+           SCREEN 2 — Editor (writing a Glow & Go for Citlali Ramírez)
+           ============================================================================ -->
+      <section class="screen" id="screen-teacher-edit">
+        <div class="editor-container">
+          <button class="back-link" onclick="navTo('teacher-list')">
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            Back to Magnolia Cohort
+          </button>
+
+          <div class="editor-header">
+            <div class="editor-header-identity">
+              <div class="avatar avatar-lg avatar-3">CR</div>
+              <div>
+                <div class="eyebrow">Writing a Glow &amp; Go for</div>
+                <h1 style="margin-top: 4px;">Citlali Ramírez</h1>
+              </div>
+            </div>
+            <div class="editor-header-meta">
+              <button class="view-history-link" onclick="navTo('teacher-history')">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+                View Citlali's history
+              </button>
+              <div class="autosave-indicator">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                Draft saved
+              </div>
+            </div>
+          </div>
+
+          <!-- Last glow peek (expanded in this sample) -->
+          <div class="last-glow open" id="last-glow">
+            <button class="last-glow-toggle" onclick="document.getElementById('last-glow').classList.toggle('open')">
+              <div class="last-glow-label">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                Last glow · week of Apr 13
+              </div>
+              <svg class="chevron-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+            <div class="last-glow-body">
+              Watching Citlali coach another learner through a tough section of the reading was a highlight. They slowed down, asked good questions, and didn't give the answer away. Real teacher energy.
+            </div>
+          </div>
+
+          <!-- Glow section -->
+          <section style="margin-bottom: var(--space-8);">
+            <div class="section-header">
+              <div class="section-eyebrow">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--coral)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+                Part 1
+              </div>
+              <h2 class="section-title">A Glow for them</h2>
+              <p class="section-hint">What did Citlali do this week that deserves to be named? Try to tie it to "Applied Curiosity."</p>
+            </div>
+            <div class="glow-wrap">
+              <textarea class="glow-input" rows="5" placeholder="Example: Citlali showed real grit during our problem-solving session on Tuesday...">Citlali's curiosity was contagious this week. They brought in an outside article about our topic without being asked and sparked a twenty-minute discussion that the whole group leaned into.</textarea>
+            </div>
+            <div class="glow-meta">
+              <span>32 words</span>
+              <span>Parents will see this exactly as written.</span>
+            </div>
+          </section>
+
+          <!-- Let's Go section -->
+          <section style="margin-bottom: var(--space-8);">
+            <div class="section-header">
+              <div class="section-eyebrow">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z"/><path d="m2.5 21.5 1.4-1.4"/><path d="m20.1 3.9 1.4-1.4"/><path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z"/></svg>
+                Part 2
+              </div>
+              <h2 class="section-title">Let's Go — Friday finish list</h2>
+              <p class="section-hint">Specific, tangible tasks to wrap up today. These carry into the reflection doc.</p>
+            </div>
+            <div class="tasks-wrap">
+              <ul class="task-list">
+                <li class="task-row">
+                  <span class="task-bullet"></span>
+                  <input class="task-input" value="Revise your argument paragraph using the rubric feedback" />
+                  <button class="task-remove"><svg xmlns="http://www.w3.org/2000/svg" class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+                </li>
+                <li class="task-row">
+                  <span class="task-bullet"></span>
+                  <input class="task-input" value="Complete the lab write-up with your hypothesis section expanded" />
+                  <button class="task-remove"><svg xmlns="http://www.w3.org/2000/svg" class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+                </li>
+                <li class="task-row">
+                  <span class="task-bullet"></span>
+                  <input class="task-input" value="Submit the vocabulary set to Classroom" />
+                  <button class="task-remove"><svg xmlns="http://www.w3.org/2000/svg" class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+                </li>
+              </ul>
+              <button class="add-task-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                Add task
+              </button>
+            </div>
+          </section>
+
+          <!-- Reflection section (Google Classroom) -->
+          <section class="reflection-wrap">
+            <div class="section-header">
+              <div class="section-eyebrow">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--sage)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18V5"/><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"/><path d="M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5"/><path d="M17.997 5.125a4 4 0 0 1 2.526 5.77"/><path d="M18 18a4 4 0 0 0 2-7.464"/><path d="M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517"/><path d="M6 18a4 4 0 0 1-2-7.464"/><path d="M6.003 5.125a4 4 0 0 0-2.526 5.77"/></svg>
+                Part 3 · automated
+              </div>
+              <h2 class="section-title">Learner reflection</h2>
+              <p class="section-hint">When you send, a reflection doc is created in Google Classroom with your Glow and Go pre-filled. The learner writes their reflection on top.</p>
+            </div>
+            <div class="reflection-card">
+              <div class="reflection-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
+              </div>
+              <div style="flex: 1;">
+                <div class="reflection-title">Google Classroom assignment</div>
+                <div class="reflection-subtitle">Title: <em>Week of April 20 — Citlali's Reflection</em></div>
+                <div class="reflection-detail">On send, we post this as an assignment to <strong>Citlali</strong> in <strong>Magnolia Cohort</strong>. The link in the parent email opens the live doc so families can watch the reflection take shape over the weekend.</div>
+                <div class="sharing-chip">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+                  Sharing automatically set to <strong style="margin: 0 4px;">Anyone with the link can view</strong> — so guardians can read without a Google account.
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Send bar -->
+          <div class="send-bar">
+            <div class="send-bar-info">
+              <svg class="send-bar-info-icon icon-md" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/></svg>
+              <div>
+                <div class="send-bar-info-title">Will be sent to 1 guardian</div>
+                <div class="send-bar-info-sub">lucia.ramirez@parentmail.example</div>
+              </div>
+            </div>
+            <button class="btn-primary-gold" onclick="navTo('teacher-preview')">
+              <svg xmlns="http://www.w3.org/2000/svg" class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
+              Preview email
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================================
+           SCREEN 3 — Email preview (what parents see)
+           ============================================================================ -->
+      <section class="screen" id="screen-teacher-preview">
+        <div class="preview-container">
+          <button class="back-link" onclick="navTo('teacher-edit')">
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            Back to editor
+          </button>
+
+          <div class="preview-intro">
+            <div class="eyebrow">Email preview</div>
+            <h1>This is what guardians will see</h1>
+          </div>
+
+          <div class="email-window">
+            <div class="email-headers">
+              <div class="email-header-row">
+                <span class="email-header-label">From</span>
+                <span>Ms. Rivera via Glow &amp; Go <span style="color: var(--text-muted);">&lt;coach@yourschool.org&gt;</span></span>
+              </div>
+              <div class="email-header-row">
+                <span class="email-header-label">To</span>
+                <span>lucia.ramirez@parentmail.example</span>
+              </div>
+              <div class="email-header-row">
+                <span class="email-header-label">Subject</span>
+                <span class="email-header-subject">Citlali's Glow &amp; Go — Apr 20</span>
+              </div>
+            </div>
+
+            <div class="email-body">
+              <div class="email-timestamp">Week of April 20 · Magnolia Cohort</div>
+
+              <p class="email-greeting">Dear Citlali's family,</p>
+
+              <p class="email-prose">Happy Friday. Here's Citlali's weekly update — one thing worth celebrating, and a short list of what they're finishing to close out the week strong. This week's focus was <strong style="color: var(--purple);">Applied Curiosity</strong>.</p>
+
+              <!-- Glow block -->
+              <div class="email-glow">
+                <div class="email-glow-eyebrow">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+                  A Glow
+                </div>
+                <p class="email-glow-body">Citlali's curiosity was contagious this week. They brought in an outside article about our topic without being asked and sparked a twenty-minute discussion that the whole group leaned into.</p>
+                <div class="email-glow-sig">— Ms. Rivera</div>
+              </div>
+
+              <!-- Let's Go block -->
+              <div class="email-letsgo">
+                <div class="email-letsgo-eyebrow">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z"/><path d="m2.5 21.5 1.4-1.4"/><path d="m20.1 3.9 1.4-1.4"/><path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z"/></svg>
+                  Let's Go — finishing today
+                </div>
+                <ul class="email-letsgo-list">
+                  <li class="email-letsgo-item">Revise your argument paragraph using the rubric feedback</li>
+                  <li class="email-letsgo-item">Complete the lab write-up with your hypothesis section expanded</li>
+                  <li class="email-letsgo-item">Submit the vocabulary set to Classroom</li>
+                </ul>
+              </div>
+
+              <!-- Reflection block -->
+              <div class="email-reflection">
+                <div class="email-reflection-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18V5"/><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"/><path d="M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5"/><path d="M17.997 5.125a4 4 0 0 1 2.526 5.77"/><path d="M18 18a4 4 0 0 0 2-7.464"/><path d="M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517"/><path d="M6 18a4 4 0 0 1-2-7.464"/><path d="M6.003 5.125a4 4 0 0 0-2.526 5.77"/></svg>
+                </div>
+                <div style="flex: 1;">
+                  <div class="email-reflection-eyebrow">Citlali's Reflection</div>
+                  <p class="email-reflection-body">Citlali is writing a short reflection on how they used <em>Applied Curiosity</em> this week. The doc updates live — you're welcome to read along as they finish it this weekend.</p>
+                  <a class="email-reflection-link" href="#">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></svg>
+                    Open reflection in Google Classroom
+                  </a>
+                  <div class="email-reflection-share-note">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+                    No Google account needed — the doc opens for anyone with this link.
+                  </div>
+                </div>
+              </div>
+
+              <p class="email-prose">As always, if you'd like to talk any of this through, just reply to this email.</p>
+
+              <p style="margin-top: var(--space-6); font-size: var(--text-base); line-height: 1.65;">
+                Warmly,<br />
+                Ms. Rivera
+              </p>
+
+              <div class="email-footer">
+                Sent via Glow &amp; Go · Your school's weekly Friday ritual
+              </div>
+            </div>
+          </div>
+
+          <!-- Send bar -->
+          <div class="send-bar">
+            <div class="send-bar-info">
+              <svg class="send-bar-info-icon icon-md" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+              <span>Reflection doc posts to Classroom with link-sharing on.</span>
+            </div>
+            <div style="display: flex; gap: var(--space-2);">
+              <button class="btn-ghost-dark" onclick="navTo('teacher-edit')">Back to edit</button>
+              <button class="btn-primary-gold" onclick="showToast()">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>
+                Send to guardians
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================================
+           SCREEN 4 — Learner history (Amara Johnson's 5-week arc)
+           ============================================================================ -->
+      <section class="screen" id="screen-teacher-history">
+        <div class="history-container">
+          <button class="back-link" onclick="navTo('teacher-list')">
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            Back to Magnolia Cohort
+          </button>
+
+          <div class="history-header">
+            <div class="editor-header-identity">
+              <div class="avatar avatar-lg avatar-1">AJ</div>
+              <div>
+                <div class="eyebrow">Glow &amp; Go history</div>
+                <h1 style="margin-top: 4px;">Amara Johnson</h1>
+              </div>
+            </div>
+          </div>
+
+          <div class="history-stats">
+            <div class="history-stat">
+              <div class="eyebrow">Weeks sent</div>
+              <div class="history-stat-value">5</div>
+              <div class="history-stat-sub">of 6 tracked</div>
+            </div>
+            <div class="history-stat">
+              <div class="eyebrow">Reflections submitted</div>
+              <div class="history-stat-value">4</div>
+              <div class="history-stat-sub">80% of sends</div>
+            </div>
+            <div class="history-stat">
+              <div class="eyebrow">Current streak</div>
+              <div class="history-stat-value">5</div>
+              <div class="history-stat-sub">consecutive weeks</div>
+            </div>
+          </div>
+
+          <div class="timeline">
+
+            <!-- Apr 13 -->
+            <div class="timeline-entry">
+              <div class="timeline-dot"></div>
+              <div class="timeline-card">
+                <div class="timeline-card-header">
+                  <div>
+                    <div class="timeline-card-week">Week of April 13</div>
+                    <div class="timeline-card-sent">Sent Fri, Apr 17</div>
+                  </div>
+                  <span class="pill pill-sage">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg>
+                    Reflection submitted
+                  </span>
+                </div>
+                <div class="timeline-sub-eyebrow" style="color: var(--coral);">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+                  Glow
+                </div>
+                <p class="timeline-glow-text">Amara took the hardest challenge in the week's packet first, on purpose. That's new — and it paid off. Their confidence in the check-in afterward was a noticeable shift.</p>
+                <div class="timeline-sub-eyebrow" style="color: var(--purple);">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z"/><path d="m2.5 21.5 1.4-1.4"/><path d="m20.1 3.9 1.4-1.4"/><path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z"/></svg>
+                  Let's Go
+                </div>
+                <ul class="timeline-letsgo-list">
+                  <li class="timeline-letsgo-item">Revise the two questions I flagged in your Literacy Journal</li>
+                  <li class="timeline-letsgo-item">Draft your next milestone in your Project Journal</li>
+                  <li class="timeline-letsgo-item">Respond to one peer's comment on Classroom</li>
+                </ul>
+                <div class="timeline-card-footer">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></svg>
+                  <a href="#" style="color: #2F6F8E; text-decoration: underline; text-underline-offset: 3px;">Reflection doc</a>
+                  <span>· Open in Google Classroom</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Apr 6 -->
+            <div class="timeline-entry">
+              <div class="timeline-dot"></div>
+              <div class="timeline-card">
+                <div class="timeline-card-header">
+                  <div>
+                    <div class="timeline-card-week">Week of April 6</div>
+                    <div class="timeline-card-sent">Sent Fri, Apr 10</div>
+                  </div>
+                  <span class="pill pill-sage">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg>
+                    Reflection submitted
+                  </span>
+                </div>
+                <div class="timeline-sub-eyebrow" style="color: var(--coral);">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+                  Glow
+                </div>
+                <p class="timeline-glow-text">Watching Amara coach another learner through a tough section of the reading was a highlight. They slowed down, asked good questions, and didn't give the answer away. Real teacher energy.</p>
+                <div class="timeline-sub-eyebrow" style="color: var(--purple);">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z"/></svg>
+                  Let's Go
+                </div>
+                <ul class="timeline-letsgo-list">
+                  <li class="timeline-letsgo-item">Polish the introduction of your Project Journal entry</li>
+                  <li class="timeline-letsgo-item">Watch the 12-minute video on Classroom and take notes</li>
+                  <li class="timeline-letsgo-item">Prepare your three-minute share-out for Monday</li>
+                </ul>
+                <div class="timeline-card-footer">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></svg>
+                  <a href="#" style="color: #2F6F8E; text-decoration: underline; text-underline-offset: 3px;">Reflection doc</a>
+                  <span>· Open in Google Classroom</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mar 30 -->
+            <div class="timeline-entry">
+              <div class="timeline-dot"></div>
+              <div class="timeline-card">
+                <div class="timeline-card-header">
+                  <div>
+                    <div class="timeline-card-week">Week of March 30</div>
+                    <div class="timeline-card-sent">Sent Fri, Apr 3</div>
+                  </div>
+                  <span class="pill" style="background: var(--paper-warm); color: var(--amber-deep);">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    Awaiting reflection
+                  </span>
+                </div>
+                <div class="timeline-sub-eyebrow" style="color: var(--coral);">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+                  Glow
+                </div>
+                <p class="timeline-glow-text">Amara's curiosity was contagious this week. They brought in an outside article about our topic without being asked and sparked a twenty-minute discussion that the whole group leaned into.</p>
+                <div class="timeline-sub-eyebrow" style="color: var(--purple);">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z"/></svg>
+                  Let's Go
+                </div>
+                <ul class="timeline-letsgo-list">
+                  <li class="timeline-letsgo-item">Revise your argument paragraph using the rubric feedback</li>
+                  <li class="timeline-letsgo-item">Complete the lab write-up with your hypothesis section expanded</li>
+                  <li class="timeline-letsgo-item">Submit the vocabulary set to Classroom</li>
+                </ul>
+                <div class="timeline-card-footer">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></svg>
+                  <a href="#" style="color: #2F6F8E; text-decoration: underline; text-underline-offset: 3px;">Reflection doc</a>
+                  <span>· Open in Google Classroom</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mar 23 -->
+            <div class="timeline-entry">
+              <div class="timeline-dot"></div>
+              <div class="timeline-card">
+                <div class="timeline-card-header">
+                  <div>
+                    <div class="timeline-card-week">Week of March 23</div>
+                    <div class="timeline-card-sent">Sent Fri, Mar 27</div>
+                  </div>
+                  <span class="pill pill-sage">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg>
+                    Reflection submitted
+                  </span>
+                </div>
+                <div class="timeline-sub-eyebrow" style="color: var(--coral);">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+                  Glow
+                </div>
+                <p class="timeline-glow-text">I loved watching Amara turn a wrong answer into the most interesting conversation we had all week. They asked the whole cohort "why did I get that, though?" and led us somewhere none of us expected.</p>
+                <div class="timeline-sub-eyebrow" style="color: var(--purple);">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z"/></svg>
+                  Let's Go
+                </div>
+                <ul class="timeline-letsgo-list">
+                  <li class="timeline-letsgo-item">Finalize your research question in your Project Journal</li>
+                  <li class="timeline-letsgo-item">Read the two articles linked in Classroom — annotate in the margins</li>
+                  <li class="timeline-letsgo-item">Bring one strong 'what if' question to Monday's huddle</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Mar 16 -->
+            <div class="timeline-entry">
+              <div class="timeline-dot"></div>
+              <div class="timeline-card">
+                <div class="timeline-card-header">
+                  <div>
+                    <div class="timeline-card-week">Week of March 16</div>
+                    <div class="timeline-card-sent">Sent Fri, Mar 20</div>
+                  </div>
+                  <span class="pill pill-sage">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg>
+                    Reflection submitted
+                  </span>
+                </div>
+                <div class="timeline-sub-eyebrow" style="color: var(--coral);">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+                  Glow
+                </div>
+                <p class="timeline-glow-text">Amara showed real grit during our problem-solving session on Tuesday — when the first three approaches didn't work, they kept asking "what if" until they found a path through. That's exactly the disposition this skill is trying to build.</p>
+                <div class="timeline-sub-eyebrow" style="color: var(--purple);">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z"/></svg>
+                  Let's Go
+                </div>
+                <ul class="timeline-letsgo-list">
+                  <li class="timeline-letsgo-item">Finish Chapter 4 revisions in your Literacy Journal</li>
+                  <li class="timeline-letsgo-item">Complete the Fermi estimation problem (#3) in your Project Journal</li>
+                  <li class="timeline-letsgo-item">Share your project draft with a peer for feedback</li>
+                </ul>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================================
+           SCREEN 5 — Admin (Head of School dashboard)
+           ============================================================================ -->
+      <section class="screen" id="screen-admin">
+
+        <div class="admin-intro">
+          <div class="eyebrow">Week of April 20 · Head of School</div>
+          <h1 style="margin-top: 8px;">Across the whole school</h1>
+          <p>Who's on track for this Friday's send, what they're saying, and how each cohort's rhythm looks over time.</p>
+        </div>
+
+        <!-- Metrics -->
+        <div class="metrics-grid">
+          <div class="metric-card primary">
+            <div class="metric-label">This week's completion</div>
+            <div class="metric-value">42%</div>
+            <div class="metric-sub">8 of 19 learners</div>
+          </div>
+          <div class="metric-card sage">
+            <div class="metric-label">Reflections submitted</div>
+            <div class="metric-value">6 / 8</div>
+            <div class="metric-sub">via Google Classroom</div>
+          </div>
+          <div class="metric-card neutral">
+            <div class="metric-label">Guardian emails on file</div>
+            <div class="metric-value">26</div>
+            <div class="metric-sub">synced from HubSpot</div>
+          </div>
+        </div>
+
+        <!-- Cohort completion rows -->
+        <section class="admin-section">
+          <div class="admin-section-header">
+            <div>
+              <div class="eyebrow">Completion tracking</div>
+              <h2 class="admin-section-title">Who's sent this Friday</h2>
+            </div>
+            <button class="admin-action-link">
+              Nudge unfinished coaches
+              <svg xmlns="http://www.w3.org/2000/svg" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+          </div>
+
+          <div class="cohort-rows">
+
+            <button class="cohort-row" onclick="navTo('admin-drill')">
+              <div class="cohort-row-main">
+                <div class="cohort-row-name">Magnolia Cohort</div>
+                <div class="cohort-row-meta">Ms. Rivera · 7 learners</div>
+              </div>
+              <div class="cohort-row-progress">
+                <div class="cohort-row-progress-bar">
+                  <div class="cohort-row-progress-fill" style="width: 28%; background: var(--amber);"></div>
+                </div>
+                <div class="cohort-row-progress-label">2 / 7 sent</div>
+              </div>
+              <span class="pill pill-amber">On track</span>
+              <svg class="cohort-row-chevron icon-lg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+
+            <button class="cohort-row">
+              <div class="cohort-row-main">
+                <div class="cohort-row-name">Cypress Cohort</div>
+                <div class="cohort-row-meta">Mr. Okafor · 6 learners</div>
+              </div>
+              <div class="cohort-row-progress">
+                <div class="cohort-row-progress-bar">
+                  <div class="cohort-row-progress-fill" style="width: 17%; background: var(--rose);"></div>
+                </div>
+                <div class="cohort-row-progress-label">1 / 6 sent</div>
+              </div>
+              <span class="pill pill-rose">At risk</span>
+              <svg class="cohort-row-chevron icon-lg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+
+            <button class="cohort-row">
+              <div class="cohort-row-main">
+                <div class="cohort-row-name">Redwood Cohort</div>
+                <div class="cohort-row-meta">Ms. Chen · 7 learners</div>
+              </div>
+              <div class="cohort-row-progress">
+                <div class="cohort-row-progress-bar">
+                  <div class="cohort-row-progress-fill" style="width: 71%; background: var(--amber);"></div>
+                </div>
+                <div class="cohort-row-progress-label">5 / 7 sent</div>
+              </div>
+              <span class="pill pill-amber">On track</span>
+              <svg class="cohort-row-chevron icon-lg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+
+          </div>
+        </section>
+
+        <!-- Trend chart -->
+        <section class="admin-section">
+          <div style="margin-bottom: var(--space-4);">
+            <div class="eyebrow">Consistency over time</div>
+            <h2 class="admin-section-title">Six-week rhythm by cohort</h2>
+          </div>
+          <div class="chart-card">
+            <svg class="chart-svg" viewBox="0 0 700 280" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Grid lines -->
+              <g stroke="rgba(27,24,51,0.08)" stroke-dasharray="2 4" fill="none">
+                <line x1="50" y1="20" x2="680" y2="20" />
+                <line x1="50" y1="75" x2="680" y2="75" />
+                <line x1="50" y1="130" x2="680" y2="130" />
+                <line x1="50" y1="185" x2="680" y2="185" />
+                <line x1="50" y1="240" x2="680" y2="240" />
+              </g>
+              <!-- Y-axis labels -->
+              <g font-family="IBM Plex Sans" font-size="12" fill="#6B647A">
+                <text x="40" y="24" text-anchor="end">100%</text>
+                <text x="40" y="79" text-anchor="end">75%</text>
+                <text x="40" y="134" text-anchor="end">50%</text>
+                <text x="40" y="189" text-anchor="end">25%</text>
+                <text x="40" y="244" text-anchor="end">0%</text>
+              </g>
+              <!-- X-axis labels -->
+              <g font-family="IBM Plex Sans" font-size="12" fill="#6B647A" text-anchor="middle">
+                <text x="50" y="265">Mar 16</text>
+                <text x="176" y="265">Mar 23</text>
+                <text x="302" y="265">Mar 30</text>
+                <text x="428" y="265">Apr 6</text>
+                <text x="554" y="265">Apr 13</text>
+                <text x="680" y="265">Apr 20</text>
+              </g>
+              <!-- Magnolia line (coral) -->
+              <polyline points="50,53 176,20 302,20 428,20 554,20 680,178"
+                fill="none" stroke="#D97556" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+              <g fill="#D97556">
+                <circle cx="50" cy="53" r="3.5" />
+                <circle cx="176" cy="20" r="3.5" />
+                <circle cx="302" cy="20" r="3.5" />
+                <circle cx="428" cy="20" r="3.5" />
+                <circle cx="554" cy="20" r="3.5" />
+                <circle cx="680" cy="178" r="3.5" />
+              </g>
+              <!-- Cypress line (purple) -->
+              <polyline points="50,20 176,130 302,20 428,130 554,20 680,240"
+                fill="none" stroke="#5B4ADB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+              <g fill="#5B4ADB">
+                <circle cx="50" cy="20" r="3.5" />
+                <circle cx="176" cy="130" r="3.5" />
+                <circle cx="302" cy="20" r="3.5" />
+                <circle cx="428" cy="130" r="3.5" />
+                <circle cx="554" cy="20" r="3.5" />
+                <circle cx="680" cy="240" r="3.5" />
+              </g>
+              <!-- Redwood line (sage) -->
+              <polyline points="50,20 176,20 302,20 428,20 554,240 680,75"
+                fill="none" stroke="#7A9B74" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+              <g fill="#7A9B74">
+                <circle cx="50" cy="20" r="3.5" />
+                <circle cx="176" cy="20" r="3.5" />
+                <circle cx="302" cy="20" r="3.5" />
+                <circle cx="428" cy="20" r="3.5" />
+                <circle cx="554" cy="240" r="3.5" />
+                <circle cx="680" cy="75" r="3.5" />
+              </g>
+            </svg>
+            <div class="chart-legend">
+              <div class="legend-item"><span class="legend-dot" style="background: #D97556;"></span> Magnolia (Ms. Rivera)</div>
+              <div class="legend-item"><span class="legend-dot" style="background: #5B4ADB;"></span> Cypress (Mr. Okafor)</div>
+              <div class="legend-item"><span class="legend-dot" style="background: #7A9B74;"></span> Redwood (Ms. Chen)</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Content review CTA -->
+        <section>
+          <div style="margin-bottom: var(--space-4);">
+            <div class="eyebrow">Content review</div>
+            <h2 class="admin-section-title">Spot-check recent sends</h2>
+            <p style="margin-top: var(--space-2); font-size: var(--text-sm); color: var(--text-muted);">
+              Click any row in the grid above to drill into that cohort's week and read each Glow the coach wrote.
+            </p>
+          </div>
+        </section>
+      </section>
+
+      <!-- ============================================================================
+           SCREEN 6 — Admin drill-in (Magnolia, current week)
+           ============================================================================ -->
+      <section class="screen" id="screen-admin-drill">
+        <button class="back-link" onclick="navTo('admin')">
+          <svg xmlns="http://www.w3.org/2000/svg" class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+          Back to overview
+        </button>
+
+        <div style="margin-bottom: var(--space-8);">
+          <div class="eyebrow">Week of April 20 · Ms. Rivera</div>
+          <h1 style="font-family: var(--font-display); font-weight: 500; font-size: var(--text-4xl); letter-spacing: -0.02em; margin-top: 8px;">Magnolia Cohort</h1>
+        </div>
+
+        <div class="drill-rows">
+
+          <div class="drill-row">
+            <div class="drill-row-header">
+              <div class="drill-row-identity">
+                <div class="avatar avatar-1">AJ</div>
+                <div>
+                  <div class="drill-row-name">Amara Johnson</div>
+                  <div class="drill-row-guardians">Guardians: nia.johnson@parentmail.example, marcus.johnson@parentmail.example</div>
+                </div>
+              </div>
+              <span class="pill pill-sage">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect width="20" height="16" x="2" y="4" rx="2"/></svg>
+                Sent
+              </span>
+            </div>
+            <div class="drill-subeyebrow" style="color: var(--coral);">Glow</div>
+            <p class="drill-glow-text">Amara took the hardest challenge in the week's packet first, on purpose. That's new — and it paid off. Their confidence in the check-in afterward was a noticeable shift.</p>
+            <div class="drill-subeyebrow" style="color: var(--purple);">Let's Go</div>
+            <ul class="timeline-letsgo-list">
+              <li class="timeline-letsgo-item">Revise the two questions I flagged in your Literacy Journal</li>
+              <li class="timeline-letsgo-item">Draft your next milestone in your Project Journal</li>
+              <li class="timeline-letsgo-item">Respond to one peer's comment on Classroom</li>
+            </ul>
+            <div class="drill-row-footer">
+              <span>Sent Apr 24</span>
+              <span>·</span>
+              <span>Reflection submitted</span>
+            </div>
+          </div>
+
+          <div class="drill-row">
+            <div class="drill-row-header">
+              <div class="drill-row-identity">
+                <div class="avatar avatar-2">BO</div>
+                <div>
+                  <div class="drill-row-name">Beckett O'Neill</div>
+                  <div class="drill-row-guardians">Guardians: siobhan.oneill@parentmail.example</div>
+                </div>
+              </div>
+              <span class="pill pill-sage">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect width="20" height="16" x="2" y="4" rx="2"/></svg>
+                Sent
+              </span>
+            </div>
+            <div class="drill-subeyebrow" style="color: var(--coral);">Glow</div>
+            <p class="drill-glow-text">Beckett noticed something in our source material that I had missed in three reads. They traced a pattern across chapters that opened up a whole new angle for the group.</p>
+            <div class="drill-subeyebrow" style="color: var(--purple);">Let's Go</div>
+            <ul class="timeline-letsgo-list">
+              <li class="timeline-letsgo-item">Finish the reflection doc linked from this week's Classroom post</li>
+              <li class="timeline-letsgo-item">Complete the data table with your observations from Thursday's lab</li>
+              <li class="timeline-letsgo-item">Bring one thing you're still stuck on to our Monday opener</li>
+            </ul>
+            <div class="drill-row-footer">
+              <span>Sent Apr 24</span>
+              <span>·</span>
+              <span>Awaiting reflection</span>
+            </div>
+          </div>
+
+          <div class="drill-row">
+            <div class="drill-row-header">
+              <div class="drill-row-identity">
+                <div class="avatar avatar-3">CR</div>
+                <div>
+                  <div class="drill-row-name">Citlali Ramírez</div>
+                  <div class="drill-row-guardians">Guardians: lucia.ramirez@parentmail.example</div>
+                </div>
+              </div>
+              <span class="pill pill-neutral">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/></svg>
+                Not sent
+              </span>
+            </div>
+            <p style="font-size: var(--text-sm); font-style: italic; color: var(--text-subtle); margin-top: var(--space-2);">No Glow &amp; Go written for Citlali this week.</p>
+          </div>
+
+          <div class="drill-row">
+            <div class="drill-row-header">
+              <div class="drill-row-identity">
+                <div class="avatar avatar-4">DP</div>
+                <div>
+                  <div class="drill-row-name">Dmitri Petrov</div>
+                  <div class="drill-row-guardians">Guardians: anna.petrov@parentmail.example, yuri.petrov@parentmail.example</div>
+                </div>
+              </div>
+              <span class="pill pill-neutral">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/></svg>
+                Not sent
+              </span>
+            </div>
+            <p style="font-size: var(--text-sm); font-style: italic; color: var(--text-subtle); margin-top: var(--space-2);">No Glow &amp; Go written for Dmitri this week.</p>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ============================================================================
+         APP FOOTER — integration chips
+         ============================================================================ -->
+    <footer>
+      <div class="app-footer">
+        <div class="integration-chips">
+          <div class="integration-chip">
+            <span class="integration-dot"></span>
+            <span class="integration-label">HubSpot</span>
+            <span>rosters &amp; guardian emails · synced 14m ago</span>
+          </div>
+          <div class="integration-chip">
+            <span class="integration-dot"></span>
+            <span class="integration-label">Google Classroom</span>
+            <span>reflection docs · link-share default: anyone with the link can view</span>
+          </div>
+        </div>
+        <div>Glow &amp; Go — prototype</div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ============================================================================
+       TOAST — appears on send
+       ============================================================================ -->
+  <div class="toast" id="toast">
+    <div class="toast-icon">
+      <svg xmlns="http://www.w3.org/2000/svg" class="icon-md" viewBox="0 0 24 24" fill="none" stroke="var(--cream)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+    </div>
+    <div>
+      <div class="toast-title">Email sent</div>
+      <div class="toast-sub">Delivered to 1 guardian of Citlali Ramírez</div>
+    </div>
+  </div>
+
+  <!-- ============================================================================
+       SCRIPTS
+       Minimal vanilla JS — just screen switching and the demo send animation.
+       ============================================================================ -->
+  <script>
+    // Screen switching
+    function navTo(screenId) {
+      // Update screens
+      document.querySelectorAll('.screen').forEach(s => {
+        s.classList.remove('active');
+      });
+      const target = document.getElementById('screen-' + screenId);
+      if (target) target.classList.add('active');
+
+      // Update proto-nav buttons
+      document.querySelectorAll('.proto-nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.screen === screenId);
+      });
+
+      // Update role-switcher highlighting based on section
+      const isAdmin = screenId === 'admin' || screenId === 'admin-drill';
+      document.querySelectorAll('.role-tab').forEach(tab => {
+        tab.classList.toggle('active',
+          (isAdmin && tab.dataset.role === 'admin') ||
+          (!isAdmin && tab.dataset.role === 'teacher')
+        );
+      });
+
+      // Scroll to top on nav
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Wire proto-nav buttons
+    document.querySelectorAll('.proto-nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => navTo(btn.dataset.screen));
+    });
+
+    // Wire role tabs as nav shortcuts
+    document.querySelectorAll('.role-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        navTo(tab.dataset.role === 'admin' ? 'admin' : 'teacher-list');
+      });
+    });
+
+    // Toast
+    function showToast() {
+      const toast = document.getElementById('toast');
+      toast.classList.add('visible');
+      setTimeout(() => {
+        toast.classList.remove('visible');
+        navTo('teacher-list');
+      }, 2500);
+    }
+  </script>
+</body>
+</html>
